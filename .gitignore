@@ -15,3 +15,4 @@ deploy/hf-space/data/
 tools/
 .env*
 .vercel
+deploy/vercel-api/data/

@@ -1,9 +1,11 @@
 // Runtime proxy to the SupervisorMatch FastAPI backend.
-// Locally the backend runs on 127.0.0.1:8000; on Vercel SM_API_URL points at the live tunnel.
+// Locally the backend runs on 127.0.0.1:8000; on Vercel SM_API_URL points at the always-on cloud API
+// (deploy/vercel-api, Vercel project "supervisormatch-api"), so live search does not depend on the laptop.
 // If the backend is unreachable we return 503 and the client falls back to the baked snapshot.
 import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const API = process.env.SM_API_URL || (process.env.VERCEL ? "" : "http://127.0.0.1:8000");
 
@@ -16,7 +18,7 @@ async function proxy(req: NextRequest, path: string[]) {
       headers: { "content-type": req.headers.get("content-type") || "application/json" },
       body: req.method === "GET" ? undefined : await req.text(),
       cache: "no-store",
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(55_000),
     });
     const body = await res.arrayBuffer();
     return new Response(body, { status: res.status, headers: { "content-type": res.headers.get("content-type") || "application/json" } });
@@ -27,7 +29,7 @@ async function proxy(req: NextRequest, path: string[]) {
 
 function offline() {
   return Response.json(
-    { detail: "Live search is offline right now (the search server runs on the project laptop). Precomputed pages still work.", offline: true },
+    { detail: "Live search is temporarily unavailable. Precomputed pages still work; please try again in a moment.", offline: true },
     { status: 503 },
   );
 }

@@ -14,8 +14,9 @@ a Spark + Delta Lake lakehouse built directly on the OpenAlex scholarly graph.
 > **https://huggingface.co/datasets/mubeen3434/supervisormatch-data**. See [`DATA.md`](DATA.md) for contents,
 > download and restore steps.
 >
-> **Live site:** https://supervisormatch-hazel.vercel.app (precomputed pages always on; live search when the project
-> laptop runs `./scripts/serve.sh`/`./scripts/go_live.sh`). **Final paper:** `paper/SupervisorMatch_Final_Paper.pdf`.
+> **Live site:** https://supervisormatch-hazel.vercel.app — fully online 24/7, including live supervisor search,
+> every researcher profile and institution page (cloud API on Vercel, see [Deployment](#deployment)).
+> **Final paper:** `paper/SupervisorMatch_Final_Paper.pdf`.
 
 ---
 
@@ -194,3 +195,22 @@ tests/                           end-to-end tests
 - **Incomplete affiliations** make mobility counts lower bounds.
 - **Proxies.** Last author = senior author and early first author = mentee are CS conventions.
 - **Fit is not an opening.**
+
+
+## Deployment
+
+| Part | Where | How |
+|---|---|---|
+| Website | Vercel project `supervisormatch` → https://supervisormatch-hazel.vercel.app | `./scripts/deploy_web.sh` |
+| Live API | Vercel project `supervisormatch-api` (Python function, `deploy/vercel-api/`) | `./scripts/deploy_api.sh` |
+| Data | Hugging Face dataset `mubeen3434/supervisormatch-data` (CC0) | see `DATA.md` |
+
+The cloud API serves the same endpoints as `src/supervisormatch/serving/api.py` over the **full serving data**: exact
+cosine search over all 102,831 rankable supervisors (float16 vectors, no approximation), all 2.46M researchers in
+name search and profiles, all 5.5M author–paper links and 13M directed co-authorship edges. To fit a serverless
+function it uses the MiniLM encoder exported to ONNX (identical vectors to sentence-transformers, checked at build
+time), and reads the per-researcher tables on demand from the dataset's `cloud_api/` folder with DuckDB HTTP range
+requests (tables sorted by author id, small row groups). "Use my OpenAlex profile" reads the applicant's papers live
+from the OpenAlex API. Rebuild its data after a pipeline run with
+`PYTHONPATH=src .venv/bin/python scripts/build_cloud_api.py`, upload `~/.cache/supervisormatch-remote/` to the
+dataset's `cloud_api/` folder, then run `./scripts/deploy_api.sh`.

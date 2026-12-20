@@ -26,6 +26,7 @@ hf download mubeen3434/supervisormatch-data --repo-type dataset --local-dir supe
 | `embeddings/` | MiniLM (720,823 works) and SPECTER (evaluation subset) vectors | |
 | `serving/` | snapshot used by the app: Parquet, FAISS index, results, `analysis.json` | |
 | `meta/` | snapshot pin, manifest, bronze extraction log, pipeline run log | |
+| `cloud_api/` | serving tables re-sorted by author id for the always-on web API (read with HTTP range requests) | |
 
 The Delta Lake tables are published as plain Parquet (latest version), readable with pandas, DuckDB or Spark.
 
