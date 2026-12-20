@@ -1,0 +1,14 @@
+.venv/
+.jdk/
+data/
+outputs/
+__pycache__/
+*.pyc
+.DS_Store
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+deploy/hf-space/data/
+.playwright-mcp/
+.pytest_cache/
+.vercel
