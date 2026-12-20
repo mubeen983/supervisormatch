@@ -10,6 +10,13 @@ a Spark + Delta Lake lakehouse built directly on the OpenAlex scholarly graph.
 > It ranks **research fit and recent activity**, not openings. Bibliographic data cannot show who has funding
 > or is taking students.
 
+> **Data:** not included in the submission zip (≈6 GB). Published openly (CC0) at
+> **https://huggingface.co/datasets/mubeen3434/supervisormatch-data**. See [`DATA.md`](DATA.md) for contents,
+> download and restore steps.
+>
+> **Live site:** https://supervisormatch-hazel.vercel.app (precomputed pages always on; live search when the project
+> laptop runs `./scripts/serve.sh`/`./scripts/go_live.sh`). **Final paper:** `paper/SupervisorMatch_Final_Paper.pdf`.
+
 ---
 
 ## What is in the product
