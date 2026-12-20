@@ -12,3 +12,6 @@ deploy/hf-space/data/
 .playwright-mcp/
 .pytest_cache/
 .vercel
+tools/
+.env*
+.vercel

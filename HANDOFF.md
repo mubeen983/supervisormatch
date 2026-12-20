@@ -148,3 +148,17 @@ README.md                   full documentation
 
 ## Analysis dashboard
 New page `/analysis` (nav: Analysis). Data from `data/serving/analysis.json`, built by `python -m supervisormatch.serving.analysis` (also runs automatically after the evaluate stage). Sections: key findings, data, researchers, network, ranking evaluation, mobility, topics, scaling.
+
+## Deployment (public)
+- **Website:** https://supervisormatch-hazel.vercel.app (Vercel Hobby, project `supervisormatch`). Precomputed pages
+  (home stats, Analysis, Mobility incl. all PK filter combos and 25+ countries, Topics, Methodology, ~100 profiles)
+  are baked in as `web/public/snapshot/*.json` and work 24/7 even when the laptop is off.
+- **Live search** (matcher, all profiles, labs): runs on this Mac and is exposed through a free Cloudflare quick tunnel.
+  Run `./scripts/go_live.sh` (starts API + tunnel, sets Vercel `SM_API_URL`, redeploys; ~2 min). Keep it running;
+  Ctrl+C stops it and the site falls back to snapshot mode with a friendly "live search offline" message.
+- Redeploy the website only: `./scripts/deploy_web.sh` (stages a git-free copy in `~/.cache/supervisormatch-vercel`,
+  because Vercel Hobby blocks CLI deploys whose commit author isn't the account owner).
+- Refresh the snapshot after data changes: API on :8000, then `.venv/bin/python scripts/make_snapshot.py`, then deploy.
+- Hugging Face Docker Spaces need PRO ($9/mo); the ready bundle is in `deploy/hf-space/` (data not in git) if you ever
+  subscribe, giving 24/7 live search without the laptop.
+- Code: private GitHub repo `supervisormatch`.

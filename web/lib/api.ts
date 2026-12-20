@@ -1,15 +1,26 @@
+// Snapshot key for a GET path: the same rule is used by scripts/make_snapshot.py.
+export const snapshotKey = (path: string) => path.replace(/^\//, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/_+$/, "");
+
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api${path}`, body === undefined ? { cache: "no-store" } : {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    let msg = res.statusText;
-    try { msg = (await res.json()).detail || msg; } catch {}
-    throw new Error(msg);
+  let res: Response | null = null;
+  try {
+    res = await fetch(`/api${path}`, body === undefined ? { cache: "no-store" } : {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    res = null;
   }
-  return res.json();
+  if (res && res.ok) return res.json();
+  // Backend unreachable: precomputed GET pages fall back to the snapshot baked into the site.
+  if (body === undefined && (!res || res.status >= 500)) {
+    const snap = await fetch(`/snapshot/${snapshotKey(path)}.json`).catch(() => null);
+    if (snap && snap.ok) return snap.json();
+  }
+  let msg = res ? res.statusText : "Network error";
+  try { if (res) msg = (await res.json()).detail || msg; } catch {}
+  throw new Error(msg);
 }
 
 export const FEATURE_LABELS: Record<string, { name: string; help: string; color: string }> = {
