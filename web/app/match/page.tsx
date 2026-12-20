@@ -74,7 +74,9 @@ export default function MatchPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       {/* ---------------- controls ---------------- */}
-      <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+      {/* Sticky, but capped at the viewport height with its own scroll, so every filter stays reachable
+          however long the results list is. */}
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-4 lg:pr-1">
         <div className="card p-4">
           <div className="label mb-2">Your research interests</div>
           <textarea className="input min-h-36" value={text} onChange={(e) => setText(e.target.value)}
